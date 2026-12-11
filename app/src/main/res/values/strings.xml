@@ -218,6 +218,7 @@
     <string name="end_date">Data di Fine</string>
     <string name="administering_mode">Modalità di Somministrazione</string>
     <string name="therapies">Terapie</string>
+    <string name="scheduled_therapy_unreadable">Pianificazione non leggibile. Verificare la terapia o contattare l\'assistenza.</string>
 
     <string name="empty_state_title">Nessun form salvato</string>
     <string name="empty_state_description">Tocca il pulsante + per creare un nuovo form</string>

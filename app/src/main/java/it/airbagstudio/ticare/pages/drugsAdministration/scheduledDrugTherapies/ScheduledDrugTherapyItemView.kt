@@ -31,6 +31,7 @@ import it.airbagstudio.ticare.utils.SERVER_DATE_FORMAT
 import it.airbagstudio.ticare.utils.SERVER_PARAMETER_DATE_TIME_FORMAT_ITA
 import it.airbagstudio.ticare.utils.toDate
 import it.airbagstudio.ticare.utils.toDayOfWeek
+import it.airbagstudio.ticare.utils.toQuantityDoubleOrNull
 import kotlinx.serialization.json.Json
 import java.time.Duration
 import java.time.LocalDate
@@ -45,7 +46,9 @@ data class ScheduledDrugTherapyItem(
     val administeringMode: String,
     val notes: String,
     val isSpecial: Boolean,
-    val shiftsDrugAdministration: List<ScheduledDrugTherapyItem>
+    val shiftsDrugAdministration: List<ScheduledDrugTherapyItem>,
+    /** La pianificazione arrivata dal server non è leggibile (AFAG-165): al posto della griglia va un avviso. */
+    val hasUnreadableSchedule: Boolean = false,
 ){
     data class ScheduledDrugTherapyItem(
         val shiftId: Int,
@@ -100,6 +103,15 @@ fun ScheduledDrugTherapyItemView(item: ScheduledDrugTherapyItem,shift: List<Stri
             )
             HorizontalDivider()
             Spacer(Modifier.height(16.dp))
+            if (item.hasUnreadableSchedule) {
+                Text(
+                    modifier = Modifier.padding(bottom = 16.dp),
+                    text = stringResource(R.string.scheduled_therapy_unreadable),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+                return@Column
+            }
             Row {
                 Spacer(Modifier.width(90.dp))
                 val daysOfWeek = listOf("L","M","M","G","V","S","D")
@@ -194,7 +206,7 @@ private fun ScheduledDrugTherapyItemViewPreview(){
         when (item.repetitionCode) {
             1 -> {
                 for (i in 0..6) {
-                    val sum = therapiesForShift.sumOf { it.quantity.toDouble() }
+                    val sum = therapiesForShift.sumOf { it.quantity.toQuantityDoubleOrNull() ?: 0.0 }
                     if (sum > 0) {
                         quantities.add(sum.toString())
                     } else {
@@ -222,7 +234,7 @@ private fun ScheduledDrugTherapyItemViewPreview(){
                 for (i in 0..6) {
                     val day = monday.plusDays(i.toLong())
                     if (day.dayOfWeek == from.dayOfWeek){
-                        val sum = therapiesForShift.sumOf { it.quantity.toDouble() }
+                        val sum = therapiesForShift.sumOf { it.quantity.toQuantityDoubleOrNull() ?: 0.0 }
                         if (sum > 0) {
                             quantities.add(sum.toString())
                         } else {
@@ -237,7 +249,7 @@ private fun ScheduledDrugTherapyItemViewPreview(){
                 for (i in 0..6) {
                     val day = monday.plusDays(i.toLong())
                     if (day.dayOfMonth == from.dayOfMonth){
-                        val sum = therapiesForShift.sumOf { it.quantity.toDouble() }
+                        val sum = therapiesForShift.sumOf { it.quantity.toQuantityDoubleOrNull() ?: 0.0 }
                         if (sum > 0) {
                             quantities.add(sum.toString())
                         } else {
@@ -253,7 +265,7 @@ private fun ScheduledDrugTherapyItemViewPreview(){
                     val day = monday.plusDays(i.toLong())
                     val diff = Duration.between(from,day)
                     if (diff.toDays() % repetition.toLong() == 0L){
-                        val sum = therapiesForShift.sumOf { it.quantity.toDouble() }
+                        val sum = therapiesForShift.sumOf { it.quantity.toQuantityDoubleOrNull() ?: 0.0 }
                         if (sum > 0) {
                             quantities.add(sum.toString())
                         } else {
@@ -268,7 +280,7 @@ private fun ScheduledDrugTherapyItemViewPreview(){
                 for (i in 0..6) {
                     val day = monday.plusDays(i.toLong())
                     if (day.dayOfMonth == from.dayOfMonth && (day.monthValue - from.monthValue) % repetition == 0){
-                        val sum = therapiesForShift.sumOf { it.quantity.toDouble() }
+                        val sum = therapiesForShift.sumOf { it.quantity.toQuantityDoubleOrNull() ?: 0.0 }
                         if (sum > 0) {
                             quantities.add(sum.toString())
                         } else {
