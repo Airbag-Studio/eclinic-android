@@ -26,8 +26,8 @@ android {
         minSdk 28
         targetSdk 36
         //noinspection HighAppVersionCode
-        versionCode 2026102801
-        versionName "1.2.68"
+        versionCode 2026121101
+        versionName "1.2.69"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
